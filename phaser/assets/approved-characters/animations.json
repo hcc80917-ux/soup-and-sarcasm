@@ -120,14 +120,14 @@
     },
     "0-run": {
       "frames": [
-        "0-run-0",
-        "0-run-1",
-        "0-run-2",
-        "0-run-3",
-        "0-run-4",
-        "0-run-5",
-        "0-run-6",
-        "0-run-7"
+        "0-walk-0",
+        "0-walk-1",
+        "0-walk-2",
+        "0-walk-3",
+        "0-walk-4",
+        "0-walk-5",
+        "0-walk-6",
+        "0-walk-7"
       ],
       "fps": 12,
       "repeat": -1

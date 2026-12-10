@@ -82,6 +82,11 @@ for(const [role,action,top,bottom,centers] of rows) {
   audit.push({name,source:{x:left,y:top,width:w,height:h},visibleWidth:x1-x0+1,visibleHeight:y1-y0+1,anchor:[48,88]});
   names.push(name);index++;
  }
+ if(role===0 && action==='run') {
+   // This source row gives the short-haired character a ponytail.
+   animations['0-run']={...animations['0-walk'],fps:12};
+   continue;
+ }
  if(action==='seated') animations[role+'-'+action]={frames:[names[0]],fps:4,repeat:0};
  else if(accepted.has(action)) animations[role+'-'+action]={frames:names,fps:settings[action][0],repeat:settings[action][1]};
 }
