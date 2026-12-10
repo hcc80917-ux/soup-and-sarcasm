@@ -7,12 +7,17 @@ export function makeScene(assets, ui, network) {
     constructor() { super('adventure'); }
 
     preload() {
+      if (assets.ride) this.load.atlas('approved-ride', assets.ride.image, assets.ride.atlas);
+      if (assets.approved) this.load.atlas('approved-characters',
+        './assets/approved-characters/characters.png', './assets/approved-characters/atlas.json');
       for (const [key, url] of Object.entries(assets.textures)) this.load.image(key, url);
     }
 
     create() {
-      registerAnimations(this, assets.roles);
-      this.keys = this.input.keyboard.addKeys('W,A,S,D,UP,DOWN,LEFT,RIGHT,E');
+      registerAnimations(this, assets.roles, assets.approved);
+      if (assets.ride) this.anims.create({ key:'approved-ride-loop',
+        frames:assets.ride.frames.map(frame=>({ key:'approved-ride',frame })), frameRate:6, repeat:-1 });
+      this.keys = this.input.keyboard.addKeys('W,A,S,D,UP,DOWN,LEFT,RIGHT,E,SHIFT');
       this.enter('base');
     }
 
@@ -25,6 +30,7 @@ export function makeScene(assets, ui, network) {
       this.children.removeAll(true);
       this.party = null;
       this.road = null;
+      this.rideLayers = null;
       this.active = null;
       ui.reset();
     }
@@ -48,7 +54,7 @@ export function makeScene(assets, ui, network) {
     }
 
     makeActor(role, x, y) {
-      return actor(this, role, x, y, assets.calibration[role]);
+      return actor(this, role, x, y, assets.calibration[role], assets.approved);
     }
 
     background(key) {
@@ -145,25 +151,65 @@ export function makeScene(assets, ui, network) {
     }
 
     ride() {
-      const texture = this.textures.get('環島').getSourceImage();
       this.road = this.add.tileSprite(0, 0, 960, 540, '環島').setOrigin(0);
-      this.road.setTileScale(540 / texture.height);
-      const pair = this.add.sprite(473, 507, '1-scooter-0')
-        .setOrigin(.5, 308 / 320).setScale(1.22).setFlipX(true);
-      pair.play('1-scooter');
+      const far = this.add.tileSprite(0, 0, 960, 540, '環島').setOrigin(0).setDepth(-1);
+      const near = this.add.tileSprite(0, 0, 960, 540, '環島').setOrigin(0).setDepth(4);
+      this.rideLayers = [{sprite:far,name:'far',rate:.25},{sprite:this.road,name:'road',rate:1},{sprite:near,name:'near',rate:1.65}];
+      const backdrop = index => {
+        for (const {sprite,name} of this.rideLayers) {
+          const key = `ride-${index}-${name}`;
+          const exists = this.textures.exists(key);
+          sprite.setVisible(name==='road' || exists);
+          const texture = exists ? key : '環島';
+          sprite.setTexture(texture);
+          sprite.setTileScale(540 / this.textures.get(texture).getSourceImage().height);
+          sprite.tilePositionX = 0;
+        }
+      };
+      const rider = assets.ride;
+      const pair = rider
+        ? this.add.sprite(473, 507, 'approved-ride', rider.frames[0])
+          .setOrigin(rider.originX ?? .5, rider.originY ?? 1).setDisplaySize(280, 280)
+        : this.add.sprite(473, 507, '1-scooter-0').setOrigin(.5, 308 / 320).setScale(1.22);
+      pair.setDepth(2).play(rider ? 'approved-ride-loop' : '1-scooter');
       let index = 0;
       const caption = () => ui.status(`小金門環島｜${index + 1} / ${stops.length}・${stops[index]}`);
+      backdrop(0);
       caption();
+      let paused = false;
+      const pause = this.actionButton('停留欣賞風景', () => {
+        if (paused || index === stops.length) return;
+        paused = true;
+        this.rideSpeed = 0;
+        pair.anims.pause();
+        pause.disabled = true;
+        resume.disabled = false;
+        next.disabled = true;
+        ui.status(`小金門環島｜${index + 1} / ${stops.length}・停留欣賞風景`);
+      });
+      const resume = this.actionButton('繼續旅程', () => {
+        if (!paused) return;
+        paused = false;
+        this.rideSpeed = index % 2 ? .045 : .09;
+        pair.anims.resume();
+        pause.disabled = false;
+        resume.disabled = true;
+        next.disabled = false;
+        caption();
+      });
+      resume.disabled = true;
       const next = this.actionButton('騎往下一站', () => {
-        if (index >= stops.length) return;
+        if (paused || index >= stops.length) return;
         index++;
         if (index === stops.length) {
-          this.road = null;
+          this.rideLayers = null;
           pair.anims.stop();
+          pause.disabled = true;
           next.disabled = true;
           ui.status('環島完成！一起完成八段旅程。');
         } else {
           this.rideSpeed = index % 2 ? .045 : .09;
+          backdrop(index);
           caption();
           if (index === stops.length - 1) next.textContent = '完成環島';
         }
@@ -238,8 +284,10 @@ export function makeScene(assets, ui, network) {
       this.background('廚房');
       const soup = this.makeActor(0, 350, 452);
       const coach = this.makeActor(1, 660, 447);
+      if (assets.approved) soup.play('sit');
       const bowl = this.add.ellipse(640, 398, 87, 30, 0xceb296);
       const ladle = this.add.rectangle(640, 375, 7, 51, 0x79442d).setOrigin(.5, 1);
+      if (assets.approved) { bowl.setVisible(false); ladle.setVisible(false); }
       const chosen = new Set();
       ui.status('廚房｜選擇食材，請教練攪拌料理。');
       const food = ingredients.map(item => this.actionButton(item, () => {
@@ -259,25 +307,28 @@ export function makeScene(assets, ui, network) {
         table.setDepth(2);
         this.add.ellipse(482, 477, 67, 22, 0xffe5b5).setDepth(3);
         ui.status('黃雞湯坐下，準備一起吃飯。');
-        soup.image.once('animationcomplete-0-sit', () => {
+        const serve = () => {
           soup.play('eat');
-          coach.play('eat');
+          coach.play('sit');
           ui.status('一起吃飯｜' + [...chosen].join('、'));
           ui.button('吃飽了，去客廳', () => this.travel('living'));
-        });
+        };
+        if (assets.approved) this.time.delayedCall(350, serve);
+        else soup.image.once('animationcomplete-0-sit', serve);
       });
       eat.disabled = true;
       const stir = this.actionButton('教練攪拌料理', () => {
         if (stir.disabled) return;
         stir.disabled = true;
         food.forEach(button => { button.disabled = true; });
-        coach.image.setFlipX(true);
+        if (assets.approved) coach.play('cook');
+        else coach.image.setFlipX(true);
         ui.status('教練正在攪拌料理。');
-        this.tweens.add({ targets: coach.image, angle: { from: -3, to: 3 }, duration: 280, yoyo: true, repeat: 3 });
+        if (!assets.approved) this.tweens.add({ targets: coach.image, angle: { from: -3, to: 3 }, duration: 280, yoyo: true, repeat: 3 });
         this.tweens.add({
           targets: ladle, angle: { from: -29, to: 29 }, x: { from: 627, to: 650 },
           duration: 280, yoyo: true, repeat: 3,
-          onComplete: () => { coach.image.setAngle(0); eat.disabled = false; bowl.setFillStyle(0xffc47c); ui.status('開飯了！'); }
+          onComplete: () => { if (assets.approved) coach.play('idle'); coach.image.setAngle(0); eat.disabled = false; bowl.setFillStyle(0xffc47c); ui.status('開飯了！'); }
         });
       });
       stir.disabled = true;
@@ -304,11 +355,14 @@ export function makeScene(assets, ui, network) {
       body.body.setVelocity(dx * factor, dy * factor);
       image.setPosition(body.x, body.y).setDepth(body.y);
       controller.face(dx * factor);
-      controller.play(speed && length ? 'walk' : 'idle');
+      controller.play(speed && length ? (assets.approved && dx <= 0 ? 'idle' : speed > 170 ? 'run' : 'walk') : 'idle');
     }
 
     update(_, delta) {
-      if (this.road) this.road.tilePositionX += delta * this.rideSpeed;
+      const direction = assets.ride?.faces === 'right' ? 1 : -1;
+      for (const {sprite, rate} of this.rideLayers ?? []) {
+        sprite.tilePositionX += direction * delta * this.rideSpeed * rate;
+      }
       if (!this.party) return;
       const k = this.keys, p = ui.held;
       const dx = Number(k.D.isDown || k.RIGHT.isDown || p.has('right'))
@@ -322,7 +376,7 @@ export function makeScene(assets, ui, network) {
       const followY = y - partner.body.y;
       const distance = Math.hypot(followX, followY);
       const followSpeed = Math.min(170, Math.max(0, (distance - 54) * 7));
-      this.moveMember(player, dx, dy, 170);
+      this.moveMember(player, dx, dy, (k.SHIFT.isDown || p.has('run')) ? 240 : 170);
       if (network.room) {
         const { controller } = player;
         network.room.position(x, y, controller.action, controller.image.flipX);
@@ -333,8 +387,9 @@ export function makeScene(assets, ui, network) {
           const image = partner.controller.image;
           const factor = Math.min(1, delta / 95);
           image.setPosition(image.x + (remote.x - image.x) * factor, image.y + (remote.y - image.y) * factor)
-            .setDepth(remote.y).setFlipX(remote.flip);
-          partner.controller.play(remote.action === 'walk' ? 'walk' : 'idle');
+            .setDepth(remote.y);
+          if (!assets.approved) image.setFlipX(remote.flip);
+          partner.controller.play(['walk','run'].includes(remote.action) ? remote.action : 'idle');
         }
       } else {
         this.moveMember(partner, followX, followY, followSpeed);

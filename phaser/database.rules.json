@@ -13,7 +13,7 @@
           ".read": "auth != null && (auth.uid === data.parent().child('host').val() || auth.uid === data.parent().child('guest').val())",
           "$role": {
             ".write": "auth != null && (($role === '0' && auth.uid === data.parent().parent().child('host').val()) || ($role === '1' && auth.uid === data.parent().parent().child('guest').val()))",
-            ".validate": "newData.hasChildren(['x','y','action','flip']) && newData.child('x').isNumber() && newData.child('x').val() >= 0 && newData.child('x').val() <= 960 && newData.child('y').isNumber() && newData.child('y').val() >= 0 && newData.child('y').val() <= 540 && (newData.child('action').val() === 'idle' || newData.child('action').val() === 'walk') && newData.child('flip').isBoolean()"
+            ".validate": "newData.hasChildren(['x','y','action','flip']) && newData.child('x').isNumber() && newData.child('x').val() >= 0 && newData.child('x').val() <= 960 && newData.child('y').isNumber() && newData.child('y').val() >= 0 && newData.child('y').val() <= 540 && (newData.child('action').val() === 'idle' || newData.child('action').val() === 'walk' || newData.child('action').val() === 'run') && newData.child('flip').isBoolean()"
           }
         },
         "scene": {

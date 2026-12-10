@@ -95,6 +95,12 @@ function boot(assets) {
     });
 }
 
+async function addApproved(assets) {
+  const response = await fetch('./assets/approved-characters/animations.json');
+  if (response.ok) assets.approved = await response.json();
+  return assets;
+}
+
 async function start() {
   try {
     if (!window.Phaser) throw new Error('Phaser 載入失敗。');
@@ -106,7 +112,7 @@ async function start() {
         try {
           const file = chooser.files[0];
           if (!file) return;
-          boot(await loadAssets(readOriginal(await file.text()), url => url));
+          boot(await addApproved(await loadAssets(readOriginal(await file.text()), url => url)));
           chooser.hidden = true;
           setupRooms().catch(network.error);
         } catch (error) { ui.status(error.message); }
@@ -114,7 +120,7 @@ async function start() {
       ui.status('目前分支缺少素材包：可開啟線上試玩，或載入原版 V6.3.1。');
       return;
     }
-    boot(await loadAssets(await response.json(), filename => './assets/' + filename));
+    boot(await addApproved(await loadAssets(await response.json(), filename => './assets/' + filename)));
     setupRooms().catch(network.error);
   } catch (error) {
     ui.status('遊戲啟動失敗：' + error.message);

@@ -1,0 +1,157 @@
+{
+  "roles": [
+    {
+      "id": "soup",
+      "scale": 1.7
+    },
+    {
+      "id": "coach",
+      "scale": 1.36
+    }
+  ],
+  "animations": {
+    "1-idle": {
+      "frames": [
+        "1-idle-0",
+        "1-idle-1",
+        "1-idle-2",
+        "1-idle-3",
+        "1-idle-4",
+        "1-idle-5",
+        "1-idle-6",
+        "1-idle-7"
+      ],
+      "fps": 4,
+      "repeat": -1
+    },
+    "1-walk": {
+      "frames": [
+        "1-walk-0",
+        "1-walk-1",
+        "1-walk-2",
+        "1-walk-3",
+        "1-walk-4",
+        "1-walk-5",
+        "1-walk-6",
+        "1-walk-7"
+      ],
+      "fps": 8,
+      "repeat": -1
+    },
+    "1-run": {
+      "frames": [
+        "1-run-0",
+        "1-run-1",
+        "1-run-2",
+        "1-run-3",
+        "1-run-4",
+        "1-run-5",
+        "1-run-6",
+        "1-run-7"
+      ],
+      "fps": 12,
+      "repeat": -1
+    },
+    "1-seated": {
+      "frames": [
+        "1-seated-0"
+      ],
+      "fps": 4,
+      "repeat": 0
+    },
+    "1-eat": {
+      "frames": [
+        "1-eat-0",
+        "1-eat-1",
+        "1-eat-2",
+        "1-eat-3",
+        "1-eat-4",
+        "1-eat-5",
+        "1-eat-6",
+        "1-eat-7"
+      ],
+      "fps": 8,
+      "repeat": -1
+    },
+    "1-cook": {
+      "frames": [
+        "1-cook-0",
+        "1-cook-1",
+        "1-cook-2",
+        "1-cook-3",
+        "1-cook-4",
+        "1-cook-5",
+        "1-cook-6",
+        "1-cook-7",
+        "1-cook-8",
+        "1-cook-9",
+        "1-cook-10"
+      ],
+      "fps": 8,
+      "repeat": -1
+    },
+    "0-idle": {
+      "frames": [
+        "0-idle-0",
+        "0-idle-1",
+        "0-idle-2",
+        "0-idle-3",
+        "0-idle-4",
+        "0-idle-5",
+        "0-idle-6",
+        "0-idle-7"
+      ],
+      "fps": 4,
+      "repeat": -1
+    },
+    "0-walk": {
+      "frames": [
+        "0-walk-0",
+        "0-walk-1",
+        "0-walk-2",
+        "0-walk-3",
+        "0-walk-4",
+        "0-walk-5",
+        "0-walk-6",
+        "0-walk-7"
+      ],
+      "fps": 8,
+      "repeat": -1
+    },
+    "0-run": {
+      "frames": [
+        "0-run-0",
+        "0-run-1",
+        "0-run-2",
+        "0-run-3",
+        "0-run-4",
+        "0-run-5",
+        "0-run-6",
+        "0-run-7"
+      ],
+      "fps": 12,
+      "repeat": -1
+    },
+    "0-seated": {
+      "frames": [
+        "0-seated-0"
+      ],
+      "fps": 4,
+      "repeat": 0
+    },
+    "0-eat": {
+      "frames": [
+        "0-eat-0",
+        "0-eat-1",
+        "0-eat-2",
+        "0-eat-3",
+        "0-eat-4",
+        "0-eat-5",
+        "0-eat-6",
+        "0-eat-7"
+      ],
+      "fps": 8,
+      "repeat": -1
+    }
+  }
+}

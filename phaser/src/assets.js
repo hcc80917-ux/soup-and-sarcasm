@@ -1,24 +1,24 @@
-async function normalize(url) {
+async function normalize(url, clipWidth) {
   const image = new Image();
   image.src = url;
   await image.decode();
   const canvas = document.createElement('canvas');
-  canvas.width = image.width;
+  canvas.width = Math.min(image.width, image.width === 320 && image.height === 240 ? clipWidth ?? image.width : image.width);
   canvas.height = image.height;
   const ctx = canvas.getContext('2d', { willReadFrequently: true });
   ctx.drawImage(image, 0, 0);
-  const rgba = ctx.getImageData(0, 0, image.width, image.height).data;
-  let bottom = 0, left = image.width, right = 0;
+  const rgba = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+  let bottom = 0, left = canvas.width, right = 0;
   for (let y = 0; y < image.height; y++) {
-    for (let x = 0; x < image.width; x++) {
-      if (rgba[(y * image.width + x) * 4 + 3] < 24) continue;
+    for (let x = 0; x < canvas.width; x++) {
+      if (rgba[(y * canvas.width + x) * 4 + 3] < 24) continue;
       bottom = y + 1;
       left = Math.min(left, x);
       right = Math.max(right, x + 1);
     }
   }
   if (!bottom) throw new Error('角色幀無可見內容');
-  return { image, bottom, center: (left + right) / 2 };
+  return { image: canvas, bottom, center: (left + right) / 2 };
 }
 
 export async function loadAssets(manifest, assetUrl) {
@@ -32,6 +32,13 @@ export async function loadAssets(manifest, assetUrl) {
     }
     textures['location-' + id] = assetUrl(filename);
   }
+  for (const [index, stop] of (manifest.rideStops ?? []).entries()) {
+    for (const layer of ['far','road','near']) {
+      const filename = stop?.[layer];
+      if (filename && !/^[\w-]+\.(webp|png|jpg|jpeg)$/i.test(filename)) throw new Error('環島圖層檔名無效');
+      if (filename) textures[`ride-${index}-${layer}`] = assetUrl(filename);
+    }
+  }
   for (const [key, filename] of Object.entries(backgrounds)) {
     textures[key] = assetUrl(filename);
   }
@@ -40,7 +47,7 @@ export async function loadAssets(manifest, assetUrl) {
     for (const action of ['walk', 'run', 'sit', 'eat', 'scooter']) {
       const files = motion[action]?.[role];
       if (!Array.isArray(files) || !files.length) throw new Error(`缺少角色 ${role} 的 ${action} 動作`);
-      result[action] = await Promise.all(files.map(filename => normalize(assetUrl(filename))));
+      result[action] = await Promise.all(files.map(filename => normalize(assetUrl(filename), action === 'scooter' && role === 1 ? 218 : undefined)));
     }
     const profile = calibration[role] ?? {};
     const scale = profile.scale ?? 112 / Math.max(...result.walk.map(frame => frame.bottom));
@@ -62,7 +69,14 @@ export async function loadAssets(manifest, assetUrl) {
     }
     return result;
   }));
-  return { textures, roles, calibration, locations: manifest.locations ?? {} };
+  const ride = manifest.approvedRide;
+  if (ride && (!['left','right'].includes(ride.faces) || ride.frames?.length !== 6 ||
+      !ride.frames.every(frame => typeof frame === 'string') ||
+      ![ride.image, ride.atlas].every(name => typeof name === 'string' && /^[\w-]+\.(png|json)$/i.test(name)))) {
+    throw new Error('共乘圖集需要六個影格及原生朝向');
+  }
+  return { textures, roles, calibration, locations: manifest.locations ?? {},
+    ride: ride && { ...ride, image:assetUrl(ride.image), atlas:assetUrl(ride.atlas) } };
 }
 function readJson(source, key, delimiters) {
   const start = source.indexOf(key);
