@@ -25,6 +25,13 @@ export async function loadAssets(manifest, assetUrl) {
   const { backgrounds, actions: motion, calibration = {} } = manifest;
   if (!backgrounds || !motion) throw new Error('素材清冊缺少場景或角色動畫');
   const textures = {};
+  for (const [id, filename] of Object.entries(manifest.locations ?? {})) {
+    if (!/^[a-z][a-z0-9-]*$/.test(id) ||
+        typeof filename !== 'string' || !/^[\w-]+\.(webp|png|jpg|jpeg)$/i.test(filename)) {
+      throw new Error('地點素材格式有誤：' + id);
+    }
+    textures['location-' + id] = assetUrl(filename);
+  }
   for (const [key, filename] of Object.entries(backgrounds)) {
     textures[key] = assetUrl(filename);
   }
@@ -55,7 +62,7 @@ export async function loadAssets(manifest, assetUrl) {
     }
     return result;
   }));
-  return { textures, roles, calibration };
+  return { textures, roles, calibration, locations: manifest.locations ?? {} };
 }
 function readJson(source, key, delimiters) {
   const start = source.indexOf(key);

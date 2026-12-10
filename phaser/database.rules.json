@@ -19,7 +19,7 @@
         "scene": {
           ".read": "auth != null && (auth.uid === data.parent().child('host').val() || auth.uid === data.parent().child('guest').val())",
           ".write": "auth != null && auth.uid === data.parent().child('host').val()",
-          ".validate": "newData.hasChildren(['id','name']) && newData.child('id').isString() && newData.child('name').isString() && newData.child('name').val().matches(/^(base|ride|lake|marathon|cook|living|sea)$/)"
+          ".validate": "newData.hasChildren(['id','name']) && newData.child('id').isString() && newData.child('name').isString() && newData.child('name').val().matches(/^(base|ride|lake|marathon|cook|living|sea|convenience|soup-lab|coach-gym|badminton|role-exchange|fox-court)$/)"
         },
         "actions": {
           ".read": "auth != null && (auth.uid === data.parent().child('host').val() || auth.uid === data.parent().child('guest').val())",

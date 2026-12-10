@@ -1,3 +1,4 @@
+import { locations, locationArtwork } from './locations.js';
 import { actor, registerAnimations } from './actors.js';
 import { entrances, ingredients, stops, refereeQuestions } from './gameplay.js';
 
@@ -16,6 +17,7 @@ export function makeScene(assets, ui, network) {
     }
 
     reset() {
+      this.cameras.main.setBackgroundColor('#362b47');
       this.time.removeAllEvents();
       this.tweens.killAll();
       this.collider?.destroy();
@@ -61,7 +63,9 @@ export function makeScene(assets, ui, network) {
       if (id === 'base') this.base();
       if (id === 'ride') this.ride();
       if (id === 'cook') this.cook();
-      if (id === 'sea') this.seat('安靜', '一起在海邊坐坐');
+      if (id === 'sea') this.seat(assets.locations.sea ? 'location-sea' : '安靜', '一起在海邊坐坐');
+      const location = locations.find(entry => entry.id === id);
+      if (location && id !== 'sea') this.visit(location);
       if (id === 'living') this.living();
       if (id === 'referee') this.referee();
       if (id === 'lake' || id === 'marathon') this.run(id);
@@ -105,12 +109,35 @@ export function makeScene(assets, ui, network) {
           this.tweens.add({ targets: fx, y: 250, alpha: 0, duration: 1000, onComplete: () => fx.destroy() });
         });
       }
+      const map = ui.button('地點一覽', () => {
+        const hidden = list.hidden;
+        list.hidden = !hidden;
+        map.setAttribute('aria-expanded', String(hidden));
+      });
+      map.setAttribute('aria-expanded', 'false');
+      const list = document.createElement('div');
+      list.hidden = true;
+      map.after(list);
+      for (const entry of locations) {
+        const button = ui.button(entry.title, () => this.travel(entry.id));
+        list.append(button);
+      }
       for (const door of entrances) {
         this.add.ellipse(door.x, door.y, 100, 32, 0x443259, .58);
         this.add.text(door.x, door.y + 13, door.title, {
           fontSize: '18px', backgroundColor: '#332746', padding: { x: 8, y: 4 }
         }).setOrigin(.5);
       }
+    }
+
+    visit(location) {
+      if (locationArtwork(location.id, assets.locations)) {
+        this.background(assets.locations[location.id] ? 'location-' + location.id : 'location-default');
+      } else {
+        this.cameras.main.setBackgroundColor('#2b2342');
+      }
+      this.add.text(480, 270, location.title, { fontSize: '38px', color: '#fff2da' }).setOrigin(.5);
+      ui.status('地點探索｜' + location.title);
     }
 
     interact() {
