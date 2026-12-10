@@ -22,7 +22,8 @@ async function normalize(url) {
 }
 
 export async function loadAssets(manifest, assetUrl) {
-  const { backgrounds, actions: motion } = manifest;
+  const { backgrounds, actions: motion, calibration = {} } = manifest;
+  if (!backgrounds || !motion) throw new Error('素材清冊缺少場景或角色動畫');
   const textures = {};
   for (const [key, filename] of Object.entries(backgrounds)) {
     textures[key] = assetUrl(filename);
@@ -30,12 +31,16 @@ export async function loadAssets(manifest, assetUrl) {
   const roles = await Promise.all([0, 1].map(async role => {
     const result = {};
     for (const action of ['walk', 'run', 'sit', 'eat', 'scooter']) {
-      result[action] = await Promise.all(motion[action][role].map(filename => normalize(assetUrl(filename))));
+      const files = motion[action]?.[role];
+      if (!Array.isArray(files) || !files.length) throw new Error(`缺少角色 ${role} 的 ${action} 動作`);
+      result[action] = await Promise.all(files.map(filename => normalize(assetUrl(filename))));
     }
-    const scale = 112 / Math.max(...result.walk.map(frame => frame.bottom));
+    const profile = calibration[role] ?? {};
+    const scale = profile.scale ?? 112 / Math.max(...result.walk.map(frame => frame.bottom));
     for (const [action, frames] of Object.entries(result)) {
       frames.forEach(({ image, bottom, center }, index) => {
         const size = action === 'scooter' ? 320 : 224;
+        const anchor = profile.anchors?.[action]?.[index];
         const factor = action === 'scooter' ? 278 / Math.max(...frames.map(f => f.image.width)) : scale;
         const canvas = document.createElement('canvas');
         canvas.width = size;
@@ -43,14 +48,14 @@ export async function loadAssets(manifest, assetUrl) {
         const ctx = canvas.getContext('2d');
         ctx.translate(size / 2, size - 12);
         ctx.scale(factor, factor);
-        ctx.drawImage(image, -center, -bottom);
+        ctx.drawImage(image, -(anchor?.x ?? center), -(anchor?.y ?? bottom));
         textures[`${role}-${action}-${index}`] = canvas.toDataURL();
       });
       result[action] = frames.length;
     }
     return result;
   }));
-  return { textures, roles };
+  return { textures, roles, calibration };
 }
 function readJson(source, key, delimiters) {
   const start = source.indexOf(key);

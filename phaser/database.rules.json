@@ -1,0 +1,36 @@
+{
+  "rules": {
+    "phaserRooms": {
+      "$code": {
+        "host": {
+          ".read": "auth != null",
+          ".write": "auth != null && !data.exists() && newData.val() === auth.uid"
+        },
+        "guest": {
+          ".write": "auth != null && root.child('phaserRooms').child($code).child('host').exists() && (!data.exists() || data.val() === auth.uid) && newData.val() === auth.uid"
+        },
+        "positions": {
+          ".read": "auth != null && (auth.uid === data.parent().child('host').val() || auth.uid === data.parent().child('guest').val())",
+          "$role": {
+            ".write": "auth != null && (($role === '0' && auth.uid === data.parent().parent().child('host').val()) || ($role === '1' && auth.uid === data.parent().parent().child('guest').val()))",
+            ".validate": "newData.hasChildren(['x','y','action','flip']) && newData.child('x').isNumber() && newData.child('x').val() >= 0 && newData.child('x').val() <= 960 && newData.child('y').isNumber() && newData.child('y').val() >= 0 && newData.child('y').val() <= 540 && (newData.child('action').val() === 'idle' || newData.child('action').val() === 'walk') && newData.child('flip').isBoolean()"
+          }
+        },
+        "scene": {
+          ".read": "auth != null && (auth.uid === data.parent().child('host').val() || auth.uid === data.parent().child('guest').val())",
+          ".write": "auth != null && auth.uid === data.parent().child('host').val()",
+          ".validate": "newData.hasChildren(['id','name']) && newData.child('id').isString() && newData.child('name').isString() && newData.child('name').val().matches(/^(base|ride|lake|marathon|cook|living|sea)$/)"
+        },
+        "actions": {
+          ".read": "auth != null && (auth.uid === data.parent().child('host').val() || auth.uid === data.parent().child('guest').val())",
+          "$scene": {
+            "$event": {
+              ".write": "auth != null && !data.exists() && $scene === data.parent().parent().parent().child('scene').child('id').val() && ((newData.child('role').val() === 0 && auth.uid === data.parent().parent().parent().child('host').val()) || (newData.child('role').val() === 1 && auth.uid === data.parent().parent().parent().child('guest').val()))",
+              ".validate": "newData.hasChildren(['name','role','at']) && newData.child('name').isString() && newData.child('name').val().length <= 80 && newData.child('at').isNumber()"
+            }
+          }
+        }
+      }
+    }
+  }
+}

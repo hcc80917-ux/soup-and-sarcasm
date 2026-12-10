@@ -8,8 +8,15 @@
 </style>
 <main>
 <h1>雞湯與狗嘴：神奇搭檔冒險記</h1>
-<header><label>載入 V6.3.1 HTML <input type="file" id="source" accept=".html,text/html"></label><a id="legacy" hidden target="_blank" rel="noopener">開啟原版（故事、玩法與雙人連線）</a></header>
-<p id="status" role="status">選擇 V6.3.1 HTML 以載入原始美術。</p>
+
+<input id="source" type="file" accept=".html,text/html" hidden aria-label="載入原版 V6.3.1 素材">
+<section id="room-panel" hidden aria-label="雙人房間">
+<label>房號 <input id="room-code" maxlength="24" spellcheck="false" autocomplete="off"></label>
+<button id="room-open">建立房間</button><button id="room-join">加入房間</button>
+<button id="room-leave" disabled>離開房間</button>
+<span id="net-status" role="status"></span>
+</section>
+<p id="status"  role="status">正在準備遊戲畫面。</p>
 <div id="game" aria-label="遊戲畫面"></div>
 <div id="controls" aria-label="場景操作"></div>
 <div id="pad" hidden aria-label="移動"><button data-dir="left">←</button><button data-dir="up">↑</button><button data-dir="down">↓</button><button data-dir="right">→</button><button id="interact">互動</button></div>

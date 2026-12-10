@@ -14,11 +14,18 @@ export function registerAnimations(scene, roles) {
   });
 }
 
-export function actor(scene, role, x, y) {
+export function actor(scene, role, x, y, profile = {}) {
   const image = scene.add.sprite(x, y, role + '-walk-0').setOrigin(.5, 212 / 224);
+  let currentAction;
   return {
     image,
+    get action() { return currentAction; },
+    face(dx) {
+      if (Math.abs(dx) > 4) image.setFlipX((dx < 0) !== (profile.faces === 'left'));
+    },
     play(action) {
+      if (action === currentAction) return;
+      currentAction = action;
       if (action === 'idle') {
         image.anims.stop();
         image.setTexture(role + '-walk-0');

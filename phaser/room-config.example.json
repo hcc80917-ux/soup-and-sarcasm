@@ -1,0 +1,9 @@
+{
+  "emulator": true,
+  "firebase": {
+    "apiKey": "local-emulator-key",
+    "projectId": "demo-soup",
+    "databaseURL": "https://demo-soup-default-rtdb.firebaseio.com",
+    "authDomain": "demo-soup.firebaseapp.com"
+  }
+}

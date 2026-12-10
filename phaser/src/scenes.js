@@ -1,7 +1,7 @@
 import { actor, registerAnimations } from './actors.js';
-import { entrances, ingredients, stops } from './gameplay.js';
+import { entrances, ingredients, stops, refereeQuestions } from './gameplay.js';
 
-export function makeScene(assets, ui) {
+export function makeScene(assets, ui, network) {
   return class Adventure extends Phaser.Scene {
     constructor() { super('adventure'); }
 
@@ -27,6 +27,28 @@ export function makeScene(assets, ui) {
       ui.reset();
     }
 
+    travel(name) {
+      if (network.room?.role === 1) ui.status('由房主切換搭檔的共同場景。');
+      else if (network.room) network.room.go(name).catch(network.error);
+      else this.enter(name);
+    }
+
+    actionButton(label, effect) {
+      this.effects.set(label, effect);
+      return ui.button(label, () => {
+        if (network.room) network.room.action(label).catch(network.error);
+        else effect();
+      });
+    }
+
+    receiveAction(event) {
+      this.effects.get(event?.name)?.();
+    }
+
+    makeActor(role, x, y) {
+      return actor(this, role, x, y, assets.calibration[role]);
+    }
+
     background(key) {
       return this.add.image(0, 0, key).setOrigin(0).setDisplaySize(960, 540);
     }
@@ -34,19 +56,22 @@ export function makeScene(assets, ui) {
     enter(id) {
       this.reset();
       this.mode = id;
-      if (id !== 'base') ui.button('回基地', () => this.enter('base'));
+      this.effects = new Map();
+      if (id !== 'base') ui.button('回基地', () => this.travel('base'));
       if (id === 'base') this.base();
       if (id === 'ride') this.ride();
       if (id === 'cook') this.cook();
       if (id === 'sea') this.seat('安靜', '一起在海邊坐坐');
       if (id === 'living') this.living();
+      if (id === 'referee') this.referee();
       if (id === 'lake' || id === 'marathon') this.run(id);
     }
 
     base() {
       this.background('基地');
-      ui.button('百日跑步', () => this.enter('lake'));
-      ui.button('古都半馬', () => this.enter('marathon'));
+      ui.button('百日跑步', () => this.travel('lake'));
+      ui.button('古都半馬', () => this.travel('marathon'));
+      if (!network.room) ui.button('裁判之路', () => this.travel('referee'));
       ui.status('神奇搭檔基地｜方向鍵、WASD 或觸控移動，靠近入口按 E 或互動。');
       ui.pad.hidden = false;
       const blocks = this.physics.add.staticGroup();
@@ -61,10 +86,10 @@ export function makeScene(assets, ui) {
         const body = this.add.zone(x, 466, 27, 20);
         this.physics.add.existing(body);
         body.body.setCollideWorldBounds(true);
-        return { ...actor(this, role, x, 466), body };
+        return { controller: this.makeActor(role, x, 466), body };
       });
       this.collider = this.physics.add.collider(this.party.map(member => member.body), blocks);
-      this.controlled ??= 0;
+      this.controlled = network.room?.role ?? this.controlled ?? 0;
       const switchRole = ui.button('', () => {
         this.controlled = 1 - this.controlled;
         label();
@@ -73,6 +98,13 @@ export function makeScene(assets, ui) {
         switchRole.textContent = '目前控制：' + ['黃雞湯', '狗嘴教練'][this.controlled] + '（切換）';
       };
       label();
+      switchRole.disabled = Boolean(network.room);
+      for (const name of ['無限雞湯','宇宙級應援','狗嘴攻擊','戰術領域']) {
+        this.actionButton(name, () => {
+          const fx = this.add.text(480, 300, name, { fontSize: '24px', color: '#ffdb99', stroke: '#3a274d', strokeThickness: 5 }).setOrigin(.5).setDepth(600);
+          this.tweens.add({ targets: fx, y: 250, alpha: 0, duration: 1000, onComplete: () => fx.destroy() });
+        });
+      }
       for (const door of entrances) {
         this.add.ellipse(door.x, door.y, 100, 32, 0x443259, .58);
         this.add.text(door.x, door.y + 13, door.title, {
@@ -82,7 +114,7 @@ export function makeScene(assets, ui) {
     }
 
     interact() {
-      if (this.mode === 'base' && this.active) this.enter(this.active.id);
+      if (this.mode === 'base' && this.active) this.travel(this.active.id);
     }
 
     ride() {
@@ -95,7 +127,8 @@ export function makeScene(assets, ui) {
       let index = 0;
       const caption = () => ui.status(`小金門環島｜${index + 1} / ${stops.length}・${stops[index]}`);
       caption();
-      const next = ui.button('騎往下一站', () => {
+      const next = this.actionButton('騎往下一站', () => {
+        if (index >= stops.length) return;
         index++;
         if (index === stops.length) {
           this.road = null;
@@ -114,12 +147,13 @@ export function makeScene(assets, ui) {
     run(id) {
       const lake = id === 'lake';
       this.background(lake ? '百日' : '古都');
-      const runners = [actor(this, 0, 130, 415), actor(this, 1, 115, 475)];
+      const runners = [this.makeActor(0, 130, 415), this.makeActor(1, 115, 475)];
       const goal = lake ? 10 : 1;
       let completed = 0;
       const finish = this.add.rectangle(793, 436, 6, 112, 0xffefd6).setAngle(12);
       finish.setVisible(!lake);
-      const go = ui.button(lake ? '開始今天的跑步' : '開始共同衝線', () => {
+      const go = this.actionButton(lake ? '開始今天的跑步' : '開始共同衝線', () => {
+        if (go.disabled) return;
         go.disabled = true;
         for (const [index, runner] of runners.entries()) {
           runner.image.x = 115 + 15 * (1 - index);
@@ -142,20 +176,53 @@ export function makeScene(assets, ui) {
       ui.status(lake ? '湖畔百日跑步｜十個代表性日程' : '古都半馬｜共同衝線試玩');
     }
 
+    referee() {
+      this.background('基地').setTint(0x66577c);
+      const question = this.add.text(480, 205, '', {
+        fontSize: 26, color: '#fff0ca', align: 'center', wordWrap: { width: 720 },
+        padding: { x: 20, y: 16 }, backgroundColor: '#261c36'
+      }).setOrigin(.5);
+      let round = 0, score = 0;
+      const render = () => {
+        ui.reset();
+        ui.button('回基地', () => this.travel('base'));
+        if (round === refereeQuestions.length) {
+          question.setText('裁判挑戰完成');
+          ui.status(`答對 ${score} / ${refereeQuestions.length} 題`);
+          ui.button('再試一次', () => this.enter('referee'));
+          return;
+        }
+        const [prompt, correct, other, third, explanation] = refereeQuestions[round];
+        const options = [correct, other, third];
+        options.push(...options.splice(0, round % 3));
+        question.setText(prompt);
+        ui.status(`裁判之路｜${round + 1} / ${refereeQuestions.length}`);
+        const buttons = options.map(answer => ui.button(answer, () => {
+          for (const button of buttons) button.disabled = true;
+          if (answer === correct) score++;
+          ui.status((answer === correct ? '答對了。' : '正確判決：' + correct + '。') + explanation);
+          ui.button('下一題', () => { round++; render(); });
+        }));
+      };
+      render();
+    }
+
     cook() {
       this.background('廚房');
-      const soup = actor(this, 0, 350, 452);
-      const coach = actor(this, 1, 660, 447);
+      const soup = this.makeActor(0, 350, 452);
+      const coach = this.makeActor(1, 660, 447);
       const bowl = this.add.ellipse(640, 398, 87, 30, 0xceb296);
       const ladle = this.add.rectangle(640, 375, 7, 51, 0x79442d).setOrigin(.5, 1);
       const chosen = new Set();
       ui.status('廚房｜選擇食材，請教練攪拌料理。');
-      const food = ingredients.map(item => ui.button(item, () => {
+      const food = ingredients.map(item => this.actionButton(item, () => {
+        if (food.every(button => button.disabled)) return;
         chosen.add(item);
         ui.status('已選食材：' + [...chosen].join('、'));
         stir.disabled = false;
       }));
-      const eat = ui.button('一起吃飯', () => {
+      const eat = this.actionButton('一起吃飯', () => {
+        if (eat.disabled) return;
         eat.disabled = true;
         soup.image.setPosition(386, 478);
         coach.image.setPosition(578, 478);
@@ -169,11 +236,12 @@ export function makeScene(assets, ui) {
           soup.play('eat');
           coach.play('eat');
           ui.status('一起吃飯｜' + [...chosen].join('、'));
-          ui.button('吃飽了，去客廳', () => this.enter('living'));
+          ui.button('吃飽了，去客廳', () => this.travel('living'));
         });
       });
       eat.disabled = true;
-      const stir = ui.button('教練攪拌料理', () => {
+      const stir = this.actionButton('教練攪拌料理', () => {
+        if (stir.disabled) return;
         stir.disabled = true;
         food.forEach(button => { button.disabled = true; });
         coach.image.setFlipX(true);
@@ -190,26 +258,26 @@ export function makeScene(assets, ui) {
 
     seat(art, caption) {
       this.background(art);
-      actor(this, 0, 355, 475).play('sit');
-      actor(this, 1, 585, 475).play('sit');
+      this.makeActor(0, 355, 475).play('sit');
+      this.makeActor(1, 585, 475).play('sit');
       ui.status(caption);
     }
 
     living() {
       this.seat('吃飽', '吃飽了，在客廳坐坐。');
-      ui.button('滑手機', () => ui.status('兩人在客廳滑手機。'));
-      ui.button('一起看電視', () => ui.status('兩人在客廳一起看電視。'));
+      this.actionButton('滑手機', () => ui.status('兩人在客廳滑手機。'));
+      this.actionButton('一起看電視', () => ui.status('兩人在客廳一起看電視。'));
     }
 
     moveMember(member, dx, dy, speed) {
-      const { body, image } = member;
+      const { body, controller } = member;
+      const { image } = controller;
       const length = Math.hypot(dx, dy);
       const factor = length ? speed / length : 0;
       body.body.setVelocity(dx * factor, dy * factor);
       image.setPosition(body.x, body.y).setDepth(body.y);
-      if (factor && Math.abs(dx * factor) > 4) image.setFlipX(dx < 0);
-      if (speed && length) member.play('walk');
-      else if (image.anims.isPlaying) member.play('idle');
+      controller.face(dx * factor);
+      controller.play(speed && length ? 'walk' : 'idle');
     }
 
     update(_, delta) {
@@ -228,7 +296,22 @@ export function makeScene(assets, ui) {
       const distance = Math.hypot(followX, followY);
       const followSpeed = Math.min(170, Math.max(0, (distance - 54) * 7));
       this.moveMember(player, dx, dy, 170);
-      this.moveMember(partner, followX, followY, followSpeed);
+      if (network.room) {
+        const { controller } = player;
+        network.room.position(x, y, controller.action, controller.image.flipX);
+        const remote = network.partner;
+        partner.body.body.setVelocity(0);
+        partner.controller.image.setVisible(Boolean(remote));
+        if (remote) {
+          const image = partner.controller.image;
+          const factor = Math.min(1, delta / 95);
+          image.setPosition(image.x + (remote.x - image.x) * factor, image.y + (remote.y - image.y) * factor)
+            .setDepth(remote.y).setFlipX(remote.flip);
+          partner.controller.play(remote.action === 'walk' ? 'walk' : 'idle');
+        }
+      } else {
+        this.moveMember(partner, followX, followY, followSpeed);
+      }
       this.active = entrances.find(door => Phaser.Math.Distance.Between(x, y, door.x, door.y) < 61);
       ui.interact.disabled = !this.active;
       if (Phaser.Input.Keyboard.JustDown(k.E)) this.interact();
