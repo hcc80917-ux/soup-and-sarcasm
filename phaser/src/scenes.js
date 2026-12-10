@@ -21,7 +21,7 @@ export function makeScene(assets, ui) {
       this.collider?.destroy();
       this.collider = null;
       this.children.removeAll(true);
-      this.runner = null;
+      this.party = null;
       this.road = null;
       this.active = null;
       ui.reset();
@@ -40,10 +40,13 @@ export function makeScene(assets, ui) {
       if (id === 'cook') this.cook();
       if (id === 'sea') this.seat('安靜', '一起在海邊坐坐');
       if (id === 'living') this.living();
+      if (id === 'lake' || id === 'marathon') this.run(id);
     }
 
     base() {
       this.background('基地');
+      ui.button('百日跑步', () => this.enter('lake'));
+      ui.button('古都半馬', () => this.enter('marathon'));
       ui.status('神奇搭檔基地｜方向鍵、WASD 或觸控移動，靠近入口按 E 或互動。');
       ui.pad.hidden = false;
       const blocks = this.physics.add.staticGroup();
@@ -52,13 +55,24 @@ export function makeScene(assets, ui) {
         this.physics.add.existing(block, true);
         blocks.add(block);
       }
-      this.body = this.add.zone(330, 466, 27, 20);
-      this.physics.add.existing(this.body);
-      this.body.body.setCollideWorldBounds(true);
       this.physics.world.setBounds(65, 255, 830, 255);
-      this.collider = this.physics.add.collider(this.body, blocks);
-      this.runner = actor(this, 0, 330, 466);
-      this.partner = actor(this, 1, 375, 466);
+      this.party = [0, 1].map(role => {
+        const x = 330 + role * 45;
+        const body = this.add.zone(x, 466, 27, 20);
+        this.physics.add.existing(body);
+        body.body.setCollideWorldBounds(true);
+        return { ...actor(this, role, x, 466), body };
+      });
+      this.collider = this.physics.add.collider(this.party.map(member => member.body), blocks);
+      this.controlled ??= 0;
+      const switchRole = ui.button('', () => {
+        this.controlled = 1 - this.controlled;
+        label();
+      });
+      const label = () => {
+        switchRole.textContent = '目前控制：' + ['黃雞湯', '狗嘴教練'][this.controlled] + '（切換）';
+      };
+      label();
       for (const door of entrances) {
         this.add.ellipse(door.x, door.y, 100, 32, 0x443259, .58);
         this.add.text(door.x, door.y + 13, door.title, {
@@ -78,7 +92,6 @@ export function makeScene(assets, ui) {
       const pair = this.add.sprite(473, 507, '1-scooter-0')
         .setOrigin(.5, 308 / 320).setScale(1.22).setFlipX(true);
       pair.play('1-scooter');
-      this.tweens.add({ targets: pair, y: 503, duration: 330, yoyo: true, repeat: -1 });
       let index = 0;
       const caption = () => ui.status(`小金門環島｜${index + 1} / ${stops.length}・${stops[index]}`);
       caption();
@@ -86,7 +99,6 @@ export function makeScene(assets, ui) {
         index++;
         if (index === stops.length) {
           this.road = null;
-          this.tweens.killTweensOf(pair);
           pair.anims.stop();
           next.disabled = true;
           ui.status('環島完成！一起完成八段旅程。');
@@ -97,6 +109,37 @@ export function makeScene(assets, ui) {
         }
       });
       this.rideSpeed = .09;
+    }
+
+    run(id) {
+      const lake = id === 'lake';
+      this.background(lake ? '百日' : '古都');
+      const runners = [actor(this, 0, 130, 415), actor(this, 1, 115, 475)];
+      const goal = lake ? 10 : 1;
+      let completed = 0;
+      const finish = this.add.rectangle(793, 436, 6, 112, 0xffefd6).setAngle(12);
+      finish.setVisible(!lake);
+      const go = ui.button(lake ? '開始今天的跑步' : '開始共同衝線', () => {
+        go.disabled = true;
+        for (const [index, runner] of runners.entries()) {
+          runner.image.x = 115 + 15 * (1 - index);
+          runner.play('run');
+          this.tweens.add({
+            targets: runner.image, x: 858 - 17 * index, duration: 4300 + 180 * index,
+            onComplete: () => { runner.play('idle'); }
+          });
+        }
+        this.time.delayedCall(4480, () => {
+          completed++;
+          if (completed === goal) {
+            ui.status(lake ? '完成十個代表性跑步日程。' : '古都半馬｜兩位搭檔一起跑過終點線。');
+          } else {
+            go.disabled = false;
+            ui.status(`湖畔百日跑步｜已完成 ${completed} / ${goal} 天`);
+          }
+        });
+      });
+      ui.status(lake ? '湖畔百日跑步｜十個代表性日程' : '古都半馬｜共同衝線試玩');
     }
 
     cook() {
@@ -158,22 +201,34 @@ export function makeScene(assets, ui) {
       ui.button('一起看電視', () => ui.status('兩人在客廳一起看電視。'));
     }
 
+    moveMember(member, dx, dy, speed) {
+      const { body, image } = member;
+      const length = Math.hypot(dx, dy);
+      const factor = length ? speed / length : 0;
+      body.body.setVelocity(dx * factor, dy * factor);
+      image.setPosition(body.x, body.y).setDepth(body.y);
+      if (factor && Math.abs(dx * factor) > 4) image.setFlipX(dx < 0);
+      if (speed && length) member.play('walk');
+      else if (image.anims.isPlaying) member.play('idle');
+    }
+
     update(_, delta) {
       if (this.road) this.road.tilePositionX += delta * this.rideSpeed;
-      if (!this.runner) return;
+      if (!this.party) return;
       const k = this.keys, p = ui.held;
       const dx = Number(k.D.isDown || k.RIGHT.isDown || p.has('right'))
         - Number(k.A.isDown || k.LEFT.isDown || p.has('left'));
       const dy = Number(k.S.isDown || k.DOWN.isDown || p.has('down'))
         - Number(k.W.isDown || k.UP.isDown || p.has('up'));
-      this.body.body.setVelocity(dx * 170, dy * 170);
-      if (dx && dy) this.body.body.velocity.normalize().scale(170);
-      const { x, y } = this.body;
-      this.runner.image.setPosition(x, y).setDepth(y);
-      if (dx) this.runner.image.setFlipX(dx < 0);
-      if (dx || dy) this.runner.play('walk');
-      else if (this.runner.image.anims.isPlaying) this.runner.play('idle');
-      this.partner.image.setDepth(this.partner.image.y);
+      const player = this.party[this.controlled];
+      const partner = this.party[1 - this.controlled];
+      const { x, y } = player.body;
+      const followX = x - partner.body.x;
+      const followY = y - partner.body.y;
+      const distance = Math.hypot(followX, followY);
+      const followSpeed = Math.min(170, Math.max(0, (distance - 54) * 7));
+      this.moveMember(player, dx, dy, 170);
+      this.moveMember(partner, followX, followY, followSpeed);
       this.active = entrances.find(door => Phaser.Math.Distance.Between(x, y, door.x, door.y) < 61);
       ui.interact.disabled = !this.active;
       if (Phaser.Input.Keyboard.JustDown(k.E)) this.interact();
