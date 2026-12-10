@@ -62,3 +62,27 @@ s=s.replace("const f=motion65[kind][role];let start", "const f=kind==='run'&&rol
 s=s.replace("let d=stage65(host,key);roles.forEach", "let d=stage65(host,key);if(key==='廚房'||key==='吃飽')return d;roles.forEach")
 
 path.write_text(s)
+
+# Keep the map, with an alternate accessible route to existing solo locations.
+s=path.read_text()
+needle="c.append(b)}}}\nshow=function(p)"
+replacement="""c.append(b);
+if(!code&&!main.querySelector('#giftDestinations')){
+  const list=document.createElement('details');
+  list.id='giftDestinations';
+  const title=document.createElement('summary');
+  title.textContent='直接選擇地點';
+  list.append(title);
+  const buttons=document.createElement('div');
+  buttons.style.cssText='display:flex;flex-wrap:wrap;gap:8px;padding:8px 0';
+  places.forEach(([name],index)=>{
+    const stop=document.createElement('button');
+    stop.type='button';stop.textContent=name;stop.onclick=()=>enter(index);
+    buttons.append(stop);
+  });
+  list.append(buttons);main.append(list);
+}
+}}}
+show=function(p)"""
+assert s.count(needle)==1
+path.write_text(s.replace(needle,replacement,1))
