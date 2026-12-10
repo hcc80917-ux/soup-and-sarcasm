@@ -109,7 +109,7 @@ export function makeScene(assets, ui, network) {
           this.tweens.add({ targets: fx, y: 250, alpha: 0, duration: 1000, onComplete: () => fx.destroy() });
         });
       }
-      const map = ui.button('地點一覽', () => {
+      const map = ui.button('小島地點', () => {
         const hidden = list.hidden;
         list.hidden = !hidden;
         map.setAttribute('aria-expanded', String(hidden));
@@ -137,7 +137,7 @@ export function makeScene(assets, ui, network) {
         this.cameras.main.setBackgroundColor('#2b2342');
       }
       this.add.text(480, 270, location.title, { fontSize: '38px', color: '#fff2da' }).setOrigin(.5);
-      ui.status('地點探索｜' + location.title);
+      ui.status('小島地點｜' + location.title);
     }
 
     interact() {
