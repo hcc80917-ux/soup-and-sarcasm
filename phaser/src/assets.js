@@ -1,16 +1,4 @@
-const dataImage = /^data:image\/(png|webp|jpeg|gif);base64,[A-Za-z0-9+/=]+$/;
-
-function readJson(source, key, delimiters) {
-  const start = source.indexOf(key);
-  if (start < 0) throw new Error('V6.3.1 缺少素材表 ' + key);
-  const value = source.indexOf(delimiters[0], start + key.length);
-  const end = source.indexOf(delimiters[1], value);
-  if (value < 0 || end < 0) throw new Error('素材表不完整 ' + key);
-  return JSON.parse(source.slice(value, end + 1));
-}
-
 async function normalize(url) {
-  if (!dataImage.test(url)) throw new Error('素材格式不符');
   const image = new Image();
   image.src = url;
   await image.decode();
@@ -33,18 +21,16 @@ async function normalize(url) {
   return { image, bottom, center: (left + right) / 2 };
 }
 
-export async function loadAssets(source) {
-  const art = readJson(source, 'const art60=', '{}');
-  const motion = readJson(source, 'const motion65=', '{}');
+export async function loadAssets(manifest, assetUrl) {
+  const { backgrounds, actions: motion } = manifest;
   const textures = {};
-  for (const key of ['基地', '廚房', '吃飽', '環島', '安靜']) {
-    if (!dataImage.test(art[key])) throw new Error('缺少場景 ' + key);
-    textures[key] = art[key];
+  for (const [key, filename] of Object.entries(backgrounds)) {
+    textures[key] = assetUrl(filename);
   }
   const roles = await Promise.all([0, 1].map(async role => {
     const result = {};
     for (const action of ['walk', 'run', 'sit', 'eat', 'scooter']) {
-      result[action] = await Promise.all(motion[action][role].map(normalize));
+      result[action] = await Promise.all(motion[action][role].map(filename => normalize(assetUrl(filename))));
     }
     const scale = 112 / Math.max(...result.walk.map(frame => frame.bottom));
     for (const [action, frames] of Object.entries(result)) {
@@ -65,4 +51,19 @@ export async function loadAssets(source) {
     return result;
   }));
   return { textures, roles };
+}
+function readJson(source, key, delimiters) {
+  const start = source.indexOf(key);
+  if (start < 0) throw new Error('V6.3.1 缺少素材表 ' + key);
+  const value = source.indexOf(delimiters[0], start + key.length);
+  const end = source.indexOf(delimiters[1], value);
+  if (value < 0 || end < 0) throw new Error('素材表不完整 ' + key);
+  return JSON.parse(source.slice(value, end + 1));
+}
+
+
+export function readOriginal(source) {
+  const backgrounds = readJson(source, 'const art60=', '{}');
+  const actions = readJson(source, 'const motion65=', '{}');
+  return { backgrounds, actions };
 }
