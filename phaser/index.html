@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="zh-Hant">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>雞湯與狗嘴｜Phaser 3 開發版</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#211a2e;color:#fff2da;font:16px system-ui,sans-serif}main{max-width:1024px;margin:auto;padding:20px}h1{font-size:clamp(22px,4vw,34px);margin:0 0 12px}button,a{font:inherit;color:#211a2e;background:#ffdfaa;border:0;border-radius:8px;padding:8px 12px;text-decoration:none;cursor:pointer}button:disabled{opacity:.45}#game{width:100%;aspect-ratio:16/9;background:#362b47;margin:14px 0;border-radius:12px;overflow:hidden}#controls,#pad,header{display:flex;align-items:center;flex-wrap:wrap;gap:8px}#pad button{touch-action:none}#status{min-height:1.5em}[hidden]{display:none!important}
+</style>
+<main>
+<h1>雞湯與狗嘴：神奇搭檔冒險記</h1>
+<header><label>載入 V6.3.1 HTML <input type="file" id="source" accept=".html,text/html"></label><a id="legacy" hidden target="_blank" rel="noopener">開啟原版（故事、玩法與雙人連線）</a></header>
+<p id="status" role="status">選擇 V6.3.1 HTML 以載入原始美術。</p>
+<div id="game" aria-label="遊戲畫面"></div>
+<div id="controls" aria-label="場景操作"></div>
+<div id="pad" hidden aria-label="移動"><button data-dir="left">←</button><button data-dir="up">↑</button><button data-dir="down">↓</button><button data-dir="right">→</button><button id="interact">互動</button></div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/phaser@3.90.0/dist/phaser.min.js"></script>
+<script type="module" src="./src/main.js"></script>
+</html>
