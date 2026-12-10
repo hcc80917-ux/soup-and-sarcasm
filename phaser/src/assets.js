@@ -69,7 +69,8 @@ export async function loadAssets(manifest, assetUrl) {
     }
     return result;
   }));
-  const ride = manifest.approvedRide;
+  const config = manifest.approvedRide ? null : await fetch('./assets/ride-approved.json').catch(() => null);
+  const ride = manifest.approvedRide ?? (config?.ok ? await config.json() : null);
   if (ride && (!['left','right'].includes(ride.faces) || ride.frames?.length !== 6 ||
       !ride.frames.every(frame => typeof frame === 'string') ||
       ![ride.image, ride.atlas].every(name => typeof name === 'string' && /^[\w-]+\.(png|json)$/i.test(name)))) {

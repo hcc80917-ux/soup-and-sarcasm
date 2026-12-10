@@ -1,0 +1,15 @@
+{
+  "image": "ride-pair.png",
+  "atlas": "ride-pair.json",
+  "frames": [
+    "ride-0",
+    "ride-1",
+    "ride-2",
+    "ride-3",
+    "ride-4",
+    "ride-5"
+  ],
+  "faces": "right",
+  "originX": 0.5,
+  "originY": 0.970703125
+}
