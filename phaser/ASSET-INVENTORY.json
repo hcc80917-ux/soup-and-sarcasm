@@ -1,0 +1,665 @@
+{
+  "backgrounds": {
+    "基地": "base.webp",
+    "廚房": "kitchen.webp",
+    "吃飽": "living.webp",
+    "環島": "ride.webp",
+    "安靜": "sea.webp",
+    "百日": "lake.webp",
+    "古都": "marathon.webp",
+    "北竿": "beigan.webp"
+  },
+  "actions": {
+    "walk": [
+      [
+        "0-walk-0.webp",
+        "0-walk-1.webp",
+        "0-walk-2.webp",
+        "0-walk-3.webp",
+        "0-walk-4.webp",
+        "0-walk-5.webp"
+      ],
+      [
+        "1-walk-0.webp",
+        "1-walk-1.webp",
+        "1-walk-2.webp",
+        "1-walk-3.webp"
+      ]
+    ],
+    "run": [
+      [
+        "0-run-0.webp",
+        "0-run-1.webp",
+        "0-run-2.webp",
+        "0-run-3.webp",
+        "0-run-4.webp"
+      ],
+      [
+        "1-run-0.webp",
+        "1-run-1.webp",
+        "1-run-2.webp",
+        "1-run-3.webp"
+      ]
+    ],
+    "sit": [
+      [
+        "0-sit-0.webp",
+        "0-sit-1.webp",
+        "0-sit-2.webp",
+        "0-sit-3.webp",
+        "0-sit-4.webp"
+      ],
+      [
+        "1-sit-0.webp",
+        "1-sit-1.webp",
+        "1-sit-2.webp",
+        "1-sit-3.webp",
+        "1-sit-4.webp"
+      ]
+    ],
+    "eat": [
+      [
+        "0-eat-0.webp",
+        "0-eat-1.webp",
+        "0-eat-2.webp",
+        "0-eat-3.webp",
+        "0-eat-4.webp",
+        "0-eat-5.webp"
+      ],
+      [
+        "1-eat-0.webp",
+        "1-eat-1.webp",
+        "1-eat-2.webp",
+        "1-eat-3.webp",
+        "1-eat-4.webp",
+        "1-eat-5.webp"
+      ]
+    ],
+    "scooter": [
+      [
+        "0-scooter-0.webp",
+        "0-scooter-1.webp",
+        "0-scooter-2.webp",
+        "0-scooter-3.webp"
+      ],
+      [
+        "1-scooter-0.webp",
+        "1-scooter-1.webp",
+        "1-scooter-2.webp",
+        "1-scooter-3.webp"
+      ]
+    ]
+  },
+  "catalog": [
+    {
+      "file": "base.webp",
+      "use": "基地",
+      "width": 454,
+      "height": 171,
+      "frames": 1,
+      "anchor": "top-left",
+      "issue": "Needs visual calibration",
+      "redraw": "Undetermined"
+    },
+    {
+      "file": "kitchen.webp",
+      "use": "廚房",
+      "width": 1448,
+      "height": 1086,
+      "frames": 1,
+      "anchor": "top-left",
+      "issue": "角色已畫入底圖，和可操作角色重疊",
+      "redraw": "需要移除底圖內人物"
+    },
+    {
+      "file": "living.webp",
+      "use": "吃飽",
+      "width": 1448,
+      "height": 1086,
+      "frames": 1,
+      "anchor": "top-left",
+      "issue": "人物和模擬使用介面已畫入底圖",
+      "redraw": "需要清除人物、選單與狀態列"
+    },
+    {
+      "file": "ride.webp",
+      "use": "環島",
+      "width": 1672,
+      "height": 941,
+      "frames": 1,
+      "anchor": "top-left",
+      "issue": "Needs visual calibration",
+      "redraw": "Undetermined"
+    },
+    {
+      "file": "sea.webp",
+      "use": "安靜",
+      "width": 1672,
+      "height": 941,
+      "frames": 1,
+      "anchor": "top-left",
+      "issue": "Needs visual calibration",
+      "redraw": "Undetermined"
+    },
+    {
+      "file": "lake.webp",
+      "use": "百日",
+      "width": 1672,
+      "height": 941,
+      "frames": 1,
+      "anchor": "top-left",
+      "issue": "跑道是彎曲透視，原型跑步路徑為直線",
+      "redraw": "底圖保留，改跑步路徑"
+    },
+    {
+      "file": "marathon.webp",
+      "use": "古都",
+      "width": 1672,
+      "height": 941,
+      "frames": 1,
+      "anchor": "top-left",
+      "issue": "原型跨線位置未依底圖透視校正",
+      "redraw": "底圖保留，校正終點線與跑步路徑"
+    },
+    {
+      "file": "beigan.webp",
+      "use": "北竿",
+      "width": 452,
+      "height": 151,
+      "frames": 1,
+      "anchor": "top-left",
+      "issue": "Needs visual calibration",
+      "redraw": "Undetermined"
+    },
+    {
+      "file": "0-walk-0.webp",
+      "use": "0 / walk (1/6)",
+      "width": 320,
+      "height": 240,
+      "frames": 1,
+      "anchor": "foot contact",
+      "issue": "待逐幀比對角色母版的頭身、衣髮、朝向與接觸點",
+      "redraw": "Undetermined"
+    },
+    {
+      "file": "0-walk-1.webp",
+      "use": "0 / walk (2/6)",
+      "width": 320,
+      "height": 240,
+      "frames": 1,
+      "anchor": "foot contact",
+      "issue": "待逐幀比對角色母版的頭身、衣髮、朝向與接觸點",
+      "redraw": "Undetermined"
+    },
+    {
+      "file": "0-walk-2.webp",
+      "use": "0 / walk (3/6)",
+      "width": 320,
+      "height": 240,
+      "frames": 1,
+      "anchor": "foot contact",
+      "issue": "待逐幀比對角色母版的頭身、衣髮、朝向與接觸點",
+      "redraw": "Undetermined"
+    },
+    {
+      "file": "0-walk-3.webp",
+      "use": "0 / walk (4/6)",
+      "width": 320,
+      "height": 240,
+      "frames": 1,
+      "anchor": "foot contact",
+      "issue": "待逐幀比對角色母版的頭身、衣髮、朝向與接觸點",
+      "redraw": "Undetermined"
+    },
+    {
+      "file": "0-walk-4.webp",
+      "use": "0 / walk (5/6)",
+      "width": 320,
+      "height": 240,
+      "frames": 1,
+      "anchor": "foot contact",
+      "issue": "待逐幀比對角色母版的頭身、衣髮、朝向與接觸點",
+      "redraw": "Undetermined"
+    },
+    {
+      "file": "0-walk-5.webp",
+      "use": "0 / walk (6/6)",
+      "width": 320,
+      "height": 240,
+      "frames": 1,
+      "anchor": "foot contact",
+      "issue": "待逐幀比對角色母版的頭身、衣髮、朝向與接觸點",
+      "redraw": "Undetermined"
+    },
+    {
+      "file": "1-walk-0.webp",
+      "use": "1 / walk (1/4)",
+      "width": 320,
+      "height": 240,
+      "frames": 1,
+      "anchor": "foot contact",
+      "issue": "待逐幀比對角色母版的頭身、衣髮、朝向與接觸點",
+      "redraw": "Undetermined"
+    },
+    {
+      "file": "1-walk-1.webp",
+      "use": "1 / walk (2/4)",
+      "width": 320,
+      "height": 240,
+      "frames": 1,
+      "anchor": "foot contact",
+      "issue": "待逐幀比對角色母版的頭身、衣髮、朝向與接觸點",
+      "redraw": "Undetermined"
+    },
+    {
+      "file": "1-walk-2.webp",
+      "use": "1 / walk (3/4)",
+      "width": 320,
+      "height": 240,
+      "frames": 1,
+      "anchor": "foot contact",
+      "issue": "待逐幀比對角色母版的頭身、衣髮、朝向與接觸點",
+      "redraw": "Undetermined"
+    },
+    {
+      "file": "1-walk-3.webp",
+      "use": "1 / walk (4/4)",
+      "width": 320,
+      "height": 240,
+      "frames": 1,
+      "anchor": "foot contact",
+      "issue": "待逐幀比對角色母版的頭身、衣髮、朝向與接觸點",
+      "redraw": "Undetermined"
+    },
+    {
+      "file": "0-run-0.webp",
+      "use": "0 / run (1/5)",
+      "width": 320,
+      "height": 240,
+      "frames": 1,
+      "anchor": "foot contact",
+      "issue": "待逐幀比對角色母版的頭身、衣髮、朝向與接觸點",
+      "redraw": "Undetermined"
+    },
+    {
+      "file": "0-run-1.webp",
+      "use": "0 / run (2/5)",
+      "width": 320,
+      "height": 240,
+      "frames": 1,
+      "anchor": "foot contact",
+      "issue": "待逐幀比對角色母版的頭身、衣髮、朝向與接觸點",
+      "redraw": "Undetermined"
+    },
+    {
+      "file": "0-run-2.webp",
+      "use": "0 / run (3/5)",
+      "width": 320,
+      "height": 240,
+      "frames": 1,
+      "anchor": "foot contact",
+      "issue": "待逐幀比對角色母版的頭身、衣髮、朝向與接觸點",
+      "redraw": "Undetermined"
+    },
+    {
+      "file": "0-run-3.webp",
+      "use": "0 / run (4/5)",
+      "width": 320,
+      "height": 240,
+      "frames": 1,
+      "anchor": "foot contact",
+      "issue": "待逐幀比對角色母版的頭身、衣髮、朝向與接觸點",
+      "redraw": "Undetermined"
+    },
+    {
+      "file": "0-run-4.webp",
+      "use": "0 / run (5/5)",
+      "width": 320,
+      "height": 240,
+      "frames": 1,
+      "anchor": "foot contact",
+      "issue": "待逐幀比對角色母版的頭身、衣髮、朝向與接觸點",
+      "redraw": "Undetermined"
+    },
+    {
+      "file": "1-run-0.webp",
+      "use": "1 / run (1/4)",
+      "width": 320,
+      "height": 240,
+      "frames": 1,
+      "anchor": "foot contact",
+      "issue": "待逐幀比對角色母版的頭身、衣髮、朝向與接觸點",
+      "redraw": "Undetermined"
+    },
+    {
+      "file": "1-run-1.webp",
+      "use": "1 / run (2/4)",
+      "width": 320,
+      "height": 240,
+      "frames": 1,
+      "anchor": "foot contact",
+      "issue": "待逐幀比對角色母版的頭身、衣髮、朝向與接觸點",
+      "redraw": "Undetermined"
+    },
+    {
+      "file": "1-run-2.webp",
+      "use": "1 / run (3/4)",
+      "width": 320,
+      "height": 240,
+      "frames": 1,
+      "anchor": "foot contact",
+      "issue": "待逐幀比對角色母版的頭身、衣髮、朝向與接觸點",
+      "redraw": "Undetermined"
+    },
+    {
+      "file": "1-run-3.webp",
+      "use": "1 / run (4/4)",
+      "width": 320,
+      "height": 240,
+      "frames": 1,
+      "anchor": "foot contact",
+      "issue": "待逐幀比對角色母版的頭身、衣髮、朝向與接觸點",
+      "redraw": "Undetermined"
+    },
+    {
+      "file": "0-sit-0.webp",
+      "use": "0 / sit (1/5)",
+      "width": 320,
+      "height": 240,
+      "frames": 1,
+      "anchor": "seat contact pending calibration",
+      "issue": "待逐幀比對角色母版的頭身、衣髮、朝向與接觸點",
+      "redraw": "Undetermined"
+    },
+    {
+      "file": "0-sit-1.webp",
+      "use": "0 / sit (2/5)",
+      "width": 320,
+      "height": 240,
+      "frames": 1,
+      "anchor": "seat contact pending calibration",
+      "issue": "待逐幀比對角色母版的頭身、衣髮、朝向與接觸點",
+      "redraw": "Undetermined"
+    },
+    {
+      "file": "0-sit-2.webp",
+      "use": "0 / sit (3/5)",
+      "width": 320,
+      "height": 240,
+      "frames": 1,
+      "anchor": "seat contact pending calibration",
+      "issue": "待逐幀比對角色母版的頭身、衣髮、朝向與接觸點",
+      "redraw": "Undetermined"
+    },
+    {
+      "file": "0-sit-3.webp",
+      "use": "0 / sit (4/5)",
+      "width": 320,
+      "height": 240,
+      "frames": 1,
+      "anchor": "seat contact pending calibration",
+      "issue": "待逐幀比對角色母版的頭身、衣髮、朝向與接觸點",
+      "redraw": "Undetermined"
+    },
+    {
+      "file": "0-sit-4.webp",
+      "use": "0 / sit (5/5)",
+      "width": 320,
+      "height": 240,
+      "frames": 1,
+      "anchor": "seat contact pending calibration",
+      "issue": "待逐幀比對角色母版的頭身、衣髮、朝向與接觸點",
+      "redraw": "Undetermined"
+    },
+    {
+      "file": "1-sit-0.webp",
+      "use": "1 / sit (1/5)",
+      "width": 320,
+      "height": 240,
+      "frames": 1,
+      "anchor": "seat contact pending calibration",
+      "issue": "待逐幀比對角色母版的頭身、衣髮、朝向與接觸點",
+      "redraw": "Undetermined"
+    },
+    {
+      "file": "1-sit-1.webp",
+      "use": "1 / sit (2/5)",
+      "width": 320,
+      "height": 240,
+      "frames": 1,
+      "anchor": "seat contact pending calibration",
+      "issue": "待逐幀比對角色母版的頭身、衣髮、朝向與接觸點",
+      "redraw": "Undetermined"
+    },
+    {
+      "file": "1-sit-2.webp",
+      "use": "1 / sit (3/5)",
+      "width": 320,
+      "height": 240,
+      "frames": 1,
+      "anchor": "seat contact pending calibration",
+      "issue": "待逐幀比對角色母版的頭身、衣髮、朝向與接觸點",
+      "redraw": "Undetermined"
+    },
+    {
+      "file": "1-sit-3.webp",
+      "use": "1 / sit (4/5)",
+      "width": 320,
+      "height": 240,
+      "frames": 1,
+      "anchor": "seat contact pending calibration",
+      "issue": "待逐幀比對角色母版的頭身、衣髮、朝向與接觸點",
+      "redraw": "Undetermined"
+    },
+    {
+      "file": "1-sit-4.webp",
+      "use": "1 / sit (5/5)",
+      "width": 320,
+      "height": 240,
+      "frames": 1,
+      "anchor": "seat contact pending calibration",
+      "issue": "待逐幀比對角色母版的頭身、衣髮、朝向與接觸點",
+      "redraw": "Undetermined"
+    },
+    {
+      "file": "0-eat-0.webp",
+      "use": "0 / eat (1/6)",
+      "width": 320,
+      "height": 240,
+      "frames": 1,
+      "anchor": "seat contact pending calibration",
+      "issue": "待逐幀比對角色母版的頭身、衣髮、朝向與接觸點",
+      "redraw": "Undetermined"
+    },
+    {
+      "file": "0-eat-1.webp",
+      "use": "0 / eat (2/6)",
+      "width": 320,
+      "height": 240,
+      "frames": 1,
+      "anchor": "seat contact pending calibration",
+      "issue": "待逐幀比對角色母版的頭身、衣髮、朝向與接觸點",
+      "redraw": "Undetermined"
+    },
+    {
+      "file": "0-eat-2.webp",
+      "use": "0 / eat (3/6)",
+      "width": 320,
+      "height": 240,
+      "frames": 1,
+      "anchor": "seat contact pending calibration",
+      "issue": "待逐幀比對角色母版的頭身、衣髮、朝向與接觸點",
+      "redraw": "Undetermined"
+    },
+    {
+      "file": "0-eat-3.webp",
+      "use": "0 / eat (4/6)",
+      "width": 320,
+      "height": 240,
+      "frames": 1,
+      "anchor": "seat contact pending calibration",
+      "issue": "待逐幀比對角色母版的頭身、衣髮、朝向與接觸點",
+      "redraw": "Undetermined"
+    },
+    {
+      "file": "0-eat-4.webp",
+      "use": "0 / eat (5/6)",
+      "width": 320,
+      "height": 240,
+      "frames": 1,
+      "anchor": "seat contact pending calibration",
+      "issue": "待逐幀比對角色母版的頭身、衣髮、朝向與接觸點",
+      "redraw": "Undetermined"
+    },
+    {
+      "file": "0-eat-5.webp",
+      "use": "0 / eat (6/6)",
+      "width": 320,
+      "height": 240,
+      "frames": 1,
+      "anchor": "seat contact pending calibration",
+      "issue": "待逐幀比對角色母版的頭身、衣髮、朝向與接觸點",
+      "redraw": "Undetermined"
+    },
+    {
+      "file": "1-eat-0.webp",
+      "use": "1 / eat (1/6)",
+      "width": 320,
+      "height": 240,
+      "frames": 1,
+      "anchor": "seat contact pending calibration",
+      "issue": "待逐幀比對角色母版的頭身、衣髮、朝向與接觸點",
+      "redraw": "Undetermined"
+    },
+    {
+      "file": "1-eat-1.webp",
+      "use": "1 / eat (2/6)",
+      "width": 320,
+      "height": 240,
+      "frames": 1,
+      "anchor": "seat contact pending calibration",
+      "issue": "待逐幀比對角色母版的頭身、衣髮、朝向與接觸點",
+      "redraw": "Undetermined"
+    },
+    {
+      "file": "1-eat-2.webp",
+      "use": "1 / eat (3/6)",
+      "width": 320,
+      "height": 240,
+      "frames": 1,
+      "anchor": "seat contact pending calibration",
+      "issue": "待逐幀比對角色母版的頭身、衣髮、朝向與接觸點",
+      "redraw": "Undetermined"
+    },
+    {
+      "file": "1-eat-3.webp",
+      "use": "1 / eat (4/6)",
+      "width": 320,
+      "height": 240,
+      "frames": 1,
+      "anchor": "seat contact pending calibration",
+      "issue": "待逐幀比對角色母版的頭身、衣髮、朝向與接觸點",
+      "redraw": "Undetermined"
+    },
+    {
+      "file": "1-eat-4.webp",
+      "use": "1 / eat (5/6)",
+      "width": 320,
+      "height": 240,
+      "frames": 1,
+      "anchor": "seat contact pending calibration",
+      "issue": "待逐幀比對角色母版的頭身、衣髮、朝向與接觸點",
+      "redraw": "Undetermined"
+    },
+    {
+      "file": "1-eat-5.webp",
+      "use": "1 / eat (6/6)",
+      "width": 320,
+      "height": 240,
+      "frames": 1,
+      "anchor": "seat contact pending calibration",
+      "issue": "待逐幀比對角色母版的頭身、衣髮、朝向與接觸點",
+      "redraw": "Undetermined"
+    },
+    {
+      "file": "0-scooter-0.webp",
+      "use": "0 / scooter (1/4)",
+      "width": 320,
+      "height": 240,
+      "frames": 1,
+      "anchor": "vehicle contact",
+      "issue": "待逐幀比對角色母版的頭身、衣髮、朝向與接觸點",
+      "redraw": "Undetermined"
+    },
+    {
+      "file": "0-scooter-1.webp",
+      "use": "0 / scooter (2/4)",
+      "width": 320,
+      "height": 240,
+      "frames": 1,
+      "anchor": "vehicle contact",
+      "issue": "待逐幀比對角色母版的頭身、衣髮、朝向與接觸點",
+      "redraw": "Undetermined"
+    },
+    {
+      "file": "0-scooter-2.webp",
+      "use": "0 / scooter (3/4)",
+      "width": 320,
+      "height": 240,
+      "frames": 1,
+      "anchor": "vehicle contact",
+      "issue": "待逐幀比對角色母版的頭身、衣髮、朝向與接觸點",
+      "redraw": "Undetermined"
+    },
+    {
+      "file": "0-scooter-3.webp",
+      "use": "0 / scooter (4/4)",
+      "width": 320,
+      "height": 240,
+      "frames": 1,
+      "anchor": "vehicle contact",
+      "issue": "待逐幀比對角色母版的頭身、衣髮、朝向與接觸點",
+      "redraw": "Undetermined"
+    },
+    {
+      "file": "1-scooter-0.webp",
+      "use": "1 / scooter (1/4)",
+      "width": 320,
+      "height": 240,
+      "frames": 1,
+      "anchor": "vehicle contact",
+      "issue": "待逐幀比對角色母版的頭身、衣髮、朝向與接觸點",
+      "redraw": "Undetermined"
+    },
+    {
+      "file": "1-scooter-1.webp",
+      "use": "1 / scooter (2/4)",
+      "width": 320,
+      "height": 240,
+      "frames": 1,
+      "anchor": "vehicle contact",
+      "issue": "待逐幀比對角色母版的頭身、衣髮、朝向與接觸點",
+      "redraw": "Undetermined"
+    },
+    {
+      "file": "1-scooter-2.webp",
+      "use": "1 / scooter (3/4)",
+      "width": 320,
+      "height": 240,
+      "frames": 1,
+      "anchor": "vehicle contact",
+      "issue": "待逐幀比對角色母版的頭身、衣髮、朝向與接觸點",
+      "redraw": "Undetermined"
+    },
+    {
+      "file": "1-scooter-3.webp",
+      "use": "1 / scooter (4/4)",
+      "width": 320,
+      "height": 240,
+      "frames": 1,
+      "anchor": "vehicle contact",
+      "issue": "待逐幀比對角色母版的頭身、衣髮、朝向與接觸點",
+      "redraw": "Undetermined"
+    }
+  ]
+}
